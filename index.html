@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LogicCircuitBench Viewer</title>
+<style>
+:root{
+  --bg:#f7f7f5; --panel:#fff; --fg:#1f2328; --muted:#6b7280; --line:#e2e2de;
+  --accent:#d9480f; --accent-bg:#fff4e6; --bad:#c92a2a; --bad-bg:#fff0f0; --ok:#2b8a3e;
+  --blue:#1c7ed6; --slate:#495057; --purple:#7048e8; --sel:#e7f0fb;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:13px/1.45 var(--sans);color:var(--fg);background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+header.top{display:flex;align-items:baseline;gap:16px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+header.top h1{font-size:15px;margin:0}
+header.top .meta{font-size:12px;color:var(--muted)}
+header.top .kbd{margin-left:auto;font-size:12px;color:var(--muted)}
+kbd{font:11px var(--mono);border:1px solid #cfcfca;border-bottom-width:2px;border-radius:3px;padding:0 4px;background:#fafafa}
+#fatal{margin:30px auto;max-width:720px;background:var(--bad-bg);border:1px solid #f1b0b0;border-radius:8px;padding:18px 22px;font-size:14px}
+#fatal code{font:13px var(--mono);background:#fff;border:1px solid #eadada;border-radius:4px;padding:1px 6px}
+#jserr{background:var(--bad);color:#fff;padding:6px 14px;font:12px var(--mono);white-space:pre-wrap}
+[hidden]{display:none!important}
+/* tabs: one section visible at a time */
+nav#tabs{display:flex;gap:2px;margin-left:12px;align-self:stretch;align-items:flex-end}
+nav#tabs button{font:13px var(--sans);border:1px solid transparent;border-bottom:0;background:transparent;padding:4px 14px;cursor:pointer;color:var(--muted);border-radius:6px 6px 0 0;margin-bottom:-9px}
+nav#tabs button:hover{color:var(--fg)}
+nav#tabs button.on{background:var(--bg);border-color:var(--line);color:var(--fg);font-weight:600;padding-bottom:6px}
+body[data-tab] #matrixWrap,body[data-tab] #diffWrap,body[data-tab] #main,body[data-tab] #baseWrap,body[data-tab] #condWrap{display:none}
+body[data-tab="matrix"] #matrixWrap,body[data-tab="difficulty"] #diffWrap,body[data-tab="baseline"] #baseWrap,body[data-tab="conditions"] #condWrap{display:block;flex:1;min-height:0;overflow:auto}
+body[data-tab="items"] #main{display:grid}
+body[data-tab="matrix"] #matrixScroll,body[data-tab="difficulty"] #dfScroll{max-height:none;overflow:visible}
+#matrixWrap>summary,#diffWrap>summary{pointer-events:none}
+#matrixWrap>summary::before,#diffWrap>summary::before{content:none!important}
+/* conditions tab */
+#condWrap{background:var(--panel);padding:0 14px 16px}
+#cdCtl{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:8px 0;font-size:12px;color:var(--muted)}
+#cdCtl select{font:12px var(--sans);padding:2px 4px;border:1px solid #cfcfca;border-radius:4px}
+#cdLegend{font-size:12px;color:#444;line-height:1.6;margin-bottom:4px}
+#cdLegend b{font-family:var(--mono)}
+#condWrap h3{font-size:13px;margin:16px 0 4px}
+table.cd{border-collapse:separate;border-spacing:2px;font-size:12px}
+table.cd thead th{background:var(--panel);font:500 11.5px var(--sans);color:var(--muted);text-align:center;vertical-align:bottom;padding:2px 6px 4px;white-space:nowrap}
+table.cd thead th b{display:block;font:700 13px var(--mono);color:var(--fg)}
+table.cd thead th.sep,table.cd td.sep{border-left:2px solid var(--line)}
+table.cd td.rl{white-space:nowrap;padding:1px 8px 1px 4px;font:11.5px var(--mono)}
+table.cd tr.allrow td{border-top:2px solid var(--line);font-weight:700}
+table.cd td.e{min-width:74px;height:32px;text-align:center;background:#f6f6f3;border-radius:3px;line-height:1.15;padding:0 4px}
+table.cd td.e b{display:block;font-size:12px}
+table.cd td.e small{display:block;font-size:9.5px;color:#555}
+table.cd td.e.none{color:#b5b5b0}
+table.cd td.e.pos{background:#ffe3e3} table.cd td.e.pos b{color:#8f1d1d}
+table.cd td.e.neg{background:#dbe9ff} table.cd td.e.neg b{color:#1c4f9c}
+/* baseline tab */
+#baseWrap{background:var(--panel);padding:0 14px 16px}
+#blCtl{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:8px 0;font-size:12px;color:var(--muted)}
+#baseWrap h3{font-size:13px;margin:14px 0 4px}
+table.dz.bl td.e{width:112px;min-width:112px;height:40px}
+table.dz.bl thead th{max-width:none;font-size:12px}
+table.dz.bl td.e.up small{color:#b34700}
+/* matrix */
+#matrixWrap{background:var(--panel);border-bottom:1px solid var(--line)}
+#matrixWrap>summary{cursor:pointer;padding:6px 14px;font-weight:600;list-style:none;display:flex;gap:14px;align-items:center}
+#matrixWrap>summary::-webkit-details-marker{display:none}
+#matrixWrap>summary::before{content:"▸";color:var(--muted)}
+#matrixWrap[open]>summary::before{content:"▾"}
+.seg{display:inline-flex;border:1px solid #cfcfca;border-radius:6px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:2px 10px;font:12px var(--sans);cursor:pointer;color:var(--fg)}
+.seg button+button{border-left:1px solid #cfcfca}
+.seg button.on{background:var(--fg);color:#fff}
+#matrixScroll{max-height:30vh;overflow:auto;padding:0 14px 10px}
+table.mx{border-collapse:separate;border-spacing:2px;font-size:12px}
+table.mx th{font-weight:500;color:var(--muted);text-align:left;background:var(--panel)}
+table.mx thead th{position:sticky;top:0;z-index:2;vertical-align:bottom;padding:0}
+table.mx thead th.mh{cursor:pointer;width:64px;min-width:64px}
+table.mx thead th.mh span{display:block;writing-mode:vertical-rl;transform:rotate(180deg);height:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 auto;padding:2px;font:11px var(--mono)}
+table.mx thead th.mh.sel span{color:var(--fg);font-weight:700}
+table.mx thead th.mh:hover span{color:var(--fg)}
+table.mx tr.grp td{font-weight:700;color:var(--fg);padding:6px 4px 2px;font-size:12px}
+table.mx td.rl{white-space:nowrap;padding:1px 8px 1px 4px;cursor:pointer;font-family:var(--mono);font-size:11.5px}
+table.mx td.rl:hover{background:var(--sel)}
+table.mx td.rl.sel{background:var(--sel);font-weight:700}
+table.mx td.rl small{color:var(--muted);margin-left:6px}
+table.mx td.c{width:64px;height:26px;text-align:center;border-radius:3px;cursor:pointer;line-height:1.1;font-size:11px;border:1px solid transparent}
+table.mx td.c b{display:block;font-size:12px}
+table.mx td.c small{font-size:9.5px;opacity:.85}
+table.mx td.c.none{background:#f3f3f1;color:#b5b5b0;cursor:default}
+table.mx td.c.sel{outline:2px solid var(--fg);outline-offset:-1px}
+table.mx td.c:not(.none):hover{border-color:var(--fg)}
+/* difficulty */
+#diffWrap{background:var(--panel);border-bottom:1px solid var(--line)}
+#diffWrap>summary{cursor:pointer;padding:6px 14px;font-weight:600;list-style:none;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#diffWrap>summary::-webkit-details-marker{display:none}
+#diffWrap>summary::before{content:"▸";color:var(--muted)}
+#diffWrap[open]>summary::before{content:"▾"}
+#dfCtl{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:0 14px 6px;font-size:12px}
+#dfCtl select{font:12px var(--sans);padding:2px 4px;border:1px solid #cfcfca;border-radius:4px}
+#dfCtl label{color:var(--muted)}
+#dfScroll{max-height:36vh;overflow:auto;padding:0 14px 10px}
+table.dz{border-collapse:separate;border-spacing:2px;font-size:12px}
+table.dz thead th{position:sticky;top:0;z-index:2;background:var(--panel);font:500 11px var(--mono);color:var(--muted);text-align:center;vertical-align:bottom;padding:2px 2px 4px;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table.dz thead th.sep{border-left:2px solid var(--line)}
+table.dz tr.grp td{font-weight:700;padding:6px 4px 2px}
+table.dz td.rl{white-space:nowrap;padding:1px 8px 1px 4px;font:11.5px var(--mono)}
+table.dz td.rl small{color:var(--muted);margin-left:6px}
+table.dz td.e{position:relative;width:78px;min-width:78px;height:30px;text-align:center;overflow:hidden;background:#f6f6f3;border-radius:3px;line-height:1.1}
+table.dz td.e i{position:absolute;left:0;top:0;bottom:0;background:rgba(73,80,87,.20)}
+table.dz td.e::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed #555;opacity:.7}
+table.dz td.e b,table.dz td.e small{position:relative;z-index:1;display:block}
+table.dz td.e b{font-size:12px}
+table.dz td.e small{font-size:9.5px;color:#555}
+table.dz td.e.lo i{background:rgba(43,138,62,.28)}
+table.dz td.e.hi{background:#fff0e0} table.dz td.e.hi i{background:rgba(230,119,0,.5)} table.dz td.e.hi b{color:#b34700}
+table.dz td.e.hi2{background:#ffe3e3} table.dz td.e.hi2 i{background:rgba(201,42,42,.6)} table.dz td.e.hi2 b{color:#8f1d1d}
+table.dz td.e.none{color:#b5b5b0}
+table.dz td.e.all{outline:1px solid #cfcfca}
+table.dz td.sp{padding:0 4px;vertical-align:middle}
+.dzleg{font-size:11.5px;color:#444;margin-top:6px;display:flex;gap:14px;flex-wrap:wrap}
+.dzleg .sw{display:inline-block;width:16px;height:10px;border-radius:2px;vertical-align:middle;margin-right:4px}
+/* main */
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(440px,40%) 1fr;gap:0}
+#left{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);background:var(--panel)}
+#filters{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+#filters label{display:flex;flex-direction:column;font-size:11px;color:var(--muted);gap:1px;min-width:0}
+#filters select,#filters input{font:12px var(--sans);padding:3px 4px;border:1px solid #cfcfca;border-radius:4px;background:#fff;color:var(--fg);min-width:0;width:100%}
+#filters .wide{grid-column:span 2}
+#listBar{display:flex;align-items:center;gap:8px;padding:5px 10px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+#listBar select{font:12px var(--sans);padding:2px 4px;border:1px solid #cfcfca;border-radius:4px}
+#listBar button{font:12px var(--sans);border:1px solid #cfcfca;background:#fff;border-radius:4px;cursor:pointer;padding:1px 7px}
+#listBar .cnt{margin-left:auto}
+#list{flex:1;overflow:auto}
+.row{padding:5px 10px;border-bottom:1px solid #eeeeea;cursor:pointer;border-left:3px solid transparent}
+.row:hover{background:#f6f8fb}
+.row.sel{background:var(--sel);border-left-color:var(--blue)}
+.row.err{border-left-color:var(--bad)}
+.row.sel.err{border-left-color:var(--bad)}
+.row .l1{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.row .id{font:12px var(--mono);font-weight:600;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.row .gold{font:11px var(--mono);color:var(--muted)}
+.row .strip{margin-left:auto;display:flex;gap:1px;font:12px var(--mono);flex:none}
+.row .strip span{width:14px;text-align:center}
+.row .strip .lab{color:var(--muted);font-size:10px;width:auto;padding:0 2px 0 4px}
+.row .cs{font:11.5px var(--mono);color:#444;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+.g-ok{color:var(--ok)} .g-bad{color:var(--bad);font-weight:700} .g-nv{color:#e67700;font-weight:700} .g-none{color:#c9c9c4}
+.badge{display:inline-block;font:11px var(--sans);padding:0 6px;border-radius:9px;border:1px solid transparent;white-space:nowrap}
+.b-cell{background:#f1f3f5;border-color:#dee2e6;font-family:var(--mono)}
+.b-prop{background:var(--accent-bg);color:var(--accent);border-color:#ffd8a8}
+.b-mask{background:#f3f0ff;color:var(--purple);border-color:#d0bfff}
+.b-disc{background:#f1f3f5;color:#495057;border-color:#ced4da}
+.b-cf{background:var(--bad-bg);color:var(--bad);border-color:#ffc9c9}
+.b-na{background:#f8f9fa;color:var(--muted);border-color:#e9ecef}
+/* detail */
+#detail{overflow:auto;padding:12px 16px 40px;min-width:0}
+#detail h2{font:600 15px var(--mono);margin:0 0 4px;word-break:break-all}
+.dh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.dh .badge{font-size:12.5px;padding:1px 9px}
+.formula{font:14px var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin:6px 0;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0}
+.card h3{margin:0 0 6px;font-size:13px}
+.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+#svgBox{overflow:auto;border:1px solid var(--line);border-radius:6px;background:#fcfcfb}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:#444;margin-top:8px}
+.legend span.sw{display:inline-block;vertical-align:middle;margin-right:4px}
+.sw.box{width:18px;height:12px;border-radius:3px;border:2px solid}
+.sw.line{width:20px;height:0;border-top:3px solid}
+.sw.bar{width:5px;height:14px;background:var(--bad);border-radius:2px}
+.sw.ring{width:18px;height:12px;border:2px dashed var(--purple);border-radius:3px}
+.sw.dot{width:12px;height:12px;border-radius:50%;color:#fff;font:700 9px/12px var(--mono);text-align:center}
+table.t{border-collapse:collapse;width:100%;font-size:12.5px}
+table.t th,table.t td{border-bottom:1px solid #eeeeea;padding:4px 8px;text-align:left;vertical-align:top}
+table.t th{color:var(--muted);font-weight:500;font-size:12px}
+table.t tr.wrong td{background:var(--bad-bg)}
+table.t tr.nv td{background:#fff9db}
+table.t td.m{font-family:var(--mono);font-size:12px}
+details.dd>summary{cursor:pointer;color:var(--blue);font-size:12px}
+pre.txt{font:12px/1.5 var(--mono);white-space:pre-wrap;word-break:break-word;background:#fafaf8;border:1px solid var(--line);border-radius:5px;padding:8px;margin:4px 0;max-height:380px;overflow:auto}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:12.5px}
+.kv dt{color:var(--muted)} .kv dd{margin:0;font-family:var(--mono)}
+.st-wrong{color:var(--bad);font-weight:700} .st-correct{color:var(--ok)} .st-nonverdict{color:#e67700;font-weight:700}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+@media (max-width:900px){ main{grid-template-columns:1fr;grid-template-rows:50% 50%} #left{border-right:0} }
+</style>
+</head>
+<body data-tab="items">
+<header class="top">
+  <h1>LogicCircuitBench Viewer</h1>
+  <nav id="tabs"></nav>
+  <span class="meta" id="genMeta"></span>
+  <label class="meta" title="Error rate = (wrong + non-verdicts) / all rows, instead of wrong / judged. Non-verdict = no usable answer: explicit non-answer, unparsed, truncated or API error."><input type="checkbox" id="nvWrong"> count non-verdicts as wrong</label>
+  <span class="kbd"><kbd>j</kbd>/<kbd>k</kbd> or <kbd>↑</kbd>/<kbd>↓</kbd> to switch item</span>
+</header>
+<div id="jserr" hidden></div>
+<div id="fatal" hidden></div>
+
+<details id="matrixWrap" open>
+  <summary>
+    <span>Overview matrix: error rate = wrong / judged (header toggle: non-verdicts counted as wrong)</span>
+    <span class="seg" id="mxMode" onclick="event.stopPropagation()"></span>
+    <span class="muted" style="font-weight:400;font-size:12px">Click a cell to pick dataset + model; a row name to pick a dataset; a column name to pick a model</span>
+  </summary>
+  <div id="matrixScroll"></div>
+</details>
+
+<details id="diffWrap">
+  <summary>
+    <span>Difficulty: error rate = wrong / (correct + wrong) (header toggle: non-verdicts counted as wrong)</span>
+  </summary>
+  <div id="dfCtl">
+    <span class="seg" id="dfMode"></span>
+    <span class="seg" id="dfView"></span>
+    <label id="dfCondL">conditions <select id="dfCond"></select></label>
+    <label id="dfModelL">model <select id="dfModel"></select></label>
+    <label><input type="checkbox" id="dfSplit"> split screen / confirm</label>
+  </div>
+  <div id="dfScroll"></div>
+</details>
+
+<section id="condWrap">
+  <div id="cdCtl">
+    <span class="seg" id="cdMode"></span>
+    <label>circuit design <select id="cdGroup"></select></label>
+    <span>One table per level (screen + confirm pooled). Header toggle "count non-verdicts as wrong" switches the error-rate variant. Shaded effect cells: the 95% interval over base circuits excludes 0 (red = positive, blue = negative).</span>
+  </div>
+  <div id="cdLegend"></div>
+  <div id="cdBody"></div>
+</section>
+
+<section id="baseWrap">
+  <div id="blCtl">
+    <span class="seg" id="blMode"></span>
+    <span>Symbolic baseline = pure symbolic variables, no facts (v1 cell 1, v2 cell sym), pooled over masked and propagate bases. Cell: error rate, then n = all rows and unparsed rows (shown separately). Header toggle chooses whether non-verdicts count as wrong.</span>
+  </div>
+  <div id="blBody"></div>
+</section>
+
+<main id="main">
+  <aside id="left">
+    <div id="filters">
+      <label class="wide">dataset<select id="fDs"></select></label>
+      <label class="wide">model<select id="fModel"></select></label>
+      <label>mode<select id="fMode"></select></label>
+      <label>cell<select id="fCell"></select></label>
+      <label>D_P<select id="fDp"></select></label>
+      <label>masking_type<select id="fMt"></select></label>
+      <label>status<select id="fStatus"></select></label>
+      <label class="wide">Search item_id / circuit_str<input id="fQ" type="search" placeholder="e.g. P XOR or g12"></label>
+    </div>
+    <div id="listBar">
+      <span>Sort</span>
+      <select id="fSort"></select>
+      <button id="fDir" title="Toggle sort direction">↓</button>
+      <span class="cnt" id="cnt"></span>
+    </div>
+    <div id="list"></div>
+  </aside>
+  <section id="detail"><div class="empty">Loading…</div></section>
+</main>
+
+<script>
+"use strict";
+// ---------- utils ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TF = v => v === true ? "T" : v === false ? "F" : "—";
+const BASE = new URLSearchParams(location.search).get("data") === "sample" ? "sample/" : "data/";
+const shortModel = m => String(m).split("/").slice(-1)[0];
+
+window.addEventListener("error", e => showJsErr(e.message + " @" + (e.lineno || "?")));
+window.addEventListener("unhandledrejection", e => showJsErr("Promise: " + (e.reason && e.reason.stack || e.reason)));
+function showJsErr(msg){ const el = $("#jserr"); el.hidden = false; el.textContent += msg + "\n"; }
+
+const S = {
+  index: null, ds: "", data: null, model: "", mode: "both", cell: "", dp: "", mt: "",
+  status: "all", q: "", sort: "err", dir: 1, sel: null, view: "stated", list: [],
+};
+const cache = new Map();
+function loadDataset(id){
+  if (!cache.has(id)) {
+    const d = S.index.datasets.find(x => x.id === id);
+    cache.set(id, fetch(BASE + d.file).then(r => {
+      if (!r.ok) throw new Error(`${BASE + d.file}: HTTP ${r.status}`);
+      return r.json();
+    }));
+  }
+  return cache.get(id);
+}
+
+// ---------- selection-aware stats ----------
+const modesSel = () => S.mode === "both" ? S.index.modes : [S.mode];
+const modelsSel = () => S.model ? [S.model] : S.index.models;
+function itemStats(it){
+  let wrong = 0, nv = 0, correct = 0;
+  for (const m of modelsSel()) for (const mo of modesSel()) {
+    const v = it.verdicts && it.verdicts[m] && it.verdicts[m][mo];
+    if (!v) continue;
+    if (v.status === "wrong") wrong++; else if (v.status === "nonverdict") nv++; else if (v.status === "correct") correct++;
+  }
+  return { wrong, nv, correct, judged: wrong + correct };
+}
+function glyph(statuses){
+  const s = statuses.filter(Boolean);
+  if (!s.length) return ["·", "g-none"];
+  if (s.includes("wrong")) return ["✗", "g-bad"];
+  if (s.includes("nonverdict")) return ["?", "g-nv"];
+  return ["✓", "g-ok"];
+}
+
+// ---------- matrix ----------
+function groupOf(d){
+  if (d.stage) return "screen / confirm";
+  return ({L:"v1 L", basic_L:"basic L", tiu_L:"tiu L", v2_chain:"v2 chain", v2_dag:"v2 DAG N2–N8"})[d.family] || "Other";
+}
+const GROUP_ORDER = ["v1 L", "basic L", "tiu L", "v2 chain", "v2 DAG N2–N8", "screen / confirm", "Other"];
+const NV = { wrong: false };   // header toggle: count non-verdicts as wrong answers
+function errRate(w, j, nv){ return NV.wrong ? { k: w + nv, d: j + nv } : { k: w, d: j }; }   // k wrong of d rows
+function cellAgg(d, m){
+  let wrong = 0, judged = 0, nv = 0, any = false;
+  for (const mo of modesSel()) {
+    const s = d.summary && d.summary[m] && d.summary[m][mo];
+    if (!s) continue;
+    any = true; wrong += s.wrong; judged += s.correct + s.wrong; nv += s.nonverdict;
+  }
+  return any ? { wrong, judged, nv } : null;
+}
+function renderMatrix(){
+  const I = S.index;
+  $("#mxMode").innerHTML = ["direct","cot","both"].map(m => `<button data-mode="${m}" class="${S.mode===m?"on":""}">${m}</button>`).join("");
+  const groups = {};
+  for (const d of I.datasets) (groups[groupOf(d)] ||= []).push(d);
+  const cmp = (a, b) => (a.stage ? 1 : 0) - (b.stage ? 1 : 0) || String(a.family).localeCompare(b.family) ||
+    (a.level ?? 0) - (b.level ?? 0) || String(a.stage).localeCompare(b.stage) || a.id.localeCompare(b.id);
+  let h = `<table class="mx"><thead><tr><th></th>` +
+    I.models.map(m => `<th class="mh ${m===S.model?"sel":""}" data-model="${esc(m)}" title="${esc(m)}"><span>${esc(shortModel(m))}</span></th>`).join("") + `</tr></thead><tbody>`;
+  for (const g of GROUP_ORDER) {
+    if (!groups[g]) continue;
+    h += `<tr class="grp"><td colspan="${I.models.length + 1}">${esc(g)}</td></tr>`;
+    for (const d of groups[g].sort(cmp)) {
+      h += `<tr><td class="rl ${d.id===S.ds?"sel":""}" data-ds="${esc(d.id)}" title="${esc(d.id)}">${esc(d.label || d.id)}<small>${d.n_items}</small></td>`;
+      for (const m of I.models) {
+        const a = d.has_results ? cellAgg(d, m) : null;
+        const sel = d.id === S.ds && m === S.model;
+        const e = a ? errRate(a.wrong, a.judged, a.nv) : null;
+        if (!a || !e.d) { h += `<td class="c none ${sel?"sel":""}" data-ds="${esc(d.id)}" data-model="${esc(m)}">${a ? "?" + a.nv : "—"}</td>`; continue; }
+        const r = e.k / e.d, al = Math.min(1, r / 0.6);
+        h += `<td class="c ${sel?"sel":""}" data-ds="${esc(d.id)}" data-model="${esc(m)}" style="background:rgba(220,53,69,${(al*0.9).toFixed(2)});color:${al>0.6?"#fff":"#222"}" ` +
+          `title="${esc(d.id)} × ${esc(m)}\nwrong ${a.wrong} / judged ${a.judged}, nonverdict ${a.nv}\nexcluded: ${(100*a.wrong/(a.judged||1)).toFixed(1)}%  counted as wrong: ${(100*(a.wrong+a.nv)/(a.judged+a.nv||1)).toFixed(1)}%"><b>${(r*100).toFixed(r<0.1&&r>0?1:0)}%</b><small>${e.k}/${e.d}</small></td>`;
+      }
+      h += `</tr>`;
+    }
+  }
+  $("#matrixScroll").innerHTML = h + `</tbody></table>`;
+}
+
+// ---------- filters & list ----------
+function opts(sel, arr, cur){ // arr = [[value,label],...]
+  sel.innerHTML = arr.map(([v, l]) => `<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(l)}</option>`).join("");
+}
+function buildFilters(){
+  const I = S.index;
+  opts($("#fDs"), I.datasets.map(d => [d.id, `${d.label || d.id}${d.has_results ? "" : " (no results)"}`]), S.ds);
+  opts($("#fModel"), [["", "all models"], ...I.models.map(m => [m, m])], S.model);
+  opts($("#fMode"), [["both", "both"], ...I.modes.map(m => [m, m])], S.mode);
+  opts($("#fDp"), [["", "All"], ["propagate", "propagate"], ["masked", "masked"], ["disconnected", "disconnected"]], S.dp);
+  opts($("#fMt"), [["", "All"], ["cut", "cut"], ["cancellation", "cancellation"]], S.mt);
+  opts($("#fStatus"), [["all", "all"], ["wrong", "wrong only"], ["nonverdict", "nonverdict"]], S.status);
+  opts($("#fSort"), [["err", "Errors first"], ["id", "item_id"], ["depth", "depth / level"]], S.sort);
+  buildCellOpts();
+}
+function buildCellOpts(){
+  const cells = S.data ? [...new Set(S.data.items.map(i => i.cell).filter(Boolean))].sort() : [];
+  if (!cells.includes(S.cell)) S.cell = "";
+  opts($("#fCell"), [["", "All"], ...cells.map(c => [c, c])], S.cell);
+}
+const natCmp = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true });
+function computeList(){
+  if (!S.data) return [];
+  const q = S.q.trim().toLowerCase();
+  const stats = new Map();
+  let L = S.data.items.filter(it => {
+    if (S.cell && it.cell !== S.cell) return false;
+    if (S.dp && it.D_P !== S.dp) return false;
+    if (S.mt && it.masking_type !== S.mt) return false;
+    if (q && !(String(it.item_id).toLowerCase().includes(q) || String(it.circuit_str || "").toLowerCase().includes(q))) return false;
+    const st = itemStats(it); stats.set(it, st);
+    if (S.status === "wrong" && !st.wrong) return false;
+    if (S.status === "nonverdict" && !st.nv) return false;
+    return true;
+  });
+  const dv = it => it.depth ?? it.level ?? 0;
+  const cmp = S.sort === "id" ? (a, b) => natCmp(a.item_id, b.item_id)
+    : S.sort === "depth" ? (a, b) => dv(a) - dv(b) || natCmp(a.item_id, b.item_id)
+    : (a, b) => { const x = stats.get(a), y = stats.get(b); return (y.wrong - x.wrong) || (y.nv - x.nv) || natCmp(a.item_id, b.item_id); };
+  L.sort((a, b) => cmp(a, b) * S.dir);
+  return L;
+}
+function dpBadge(it, long){
+  if (it.D_P === "propagate") return `<span class="badge b-prop">${long ? "Propagates" : "Propagate"}</span>`;
+  if (it.D_P === "masked") { const t = it.masking_type || ""; return `<span class="badge b-mask">${"Masked"}${t ? " (" + esc(t) + ")" : ""}</span>`; }
+  if (it.D_P === "disconnected") return `<span class="badge b-disc">Disconnected</span>`;
+  return `<span class="badge b-na">D_P —</span>`;
+}
+function renderList(){
+  S.list = computeList();
+  const mods = modelsSel(), modes = modesSel();
+  let html = "", nErr = 0;
+  for (const it of S.list) {
+    const st = itemStats(it);
+    if (st.wrong) nErr++;
+    let strip = "";
+    if (S.model) {
+      strip = modes.map(mo => { const v = it.verdicts?.[S.model]?.[mo]; const [g, c] = glyph([v?.status]);
+        return `<span class="lab">${mo === "direct" ? "d" : mo === "cot" ? "c" : esc(mo[0])}</span><span class="${c}" title="${esc(mo)}: ${esc(v?.status || "no data")}">${g}</span>`; }).join("");
+    } else {
+      strip = mods.map(m => { const sts = modes.map(mo => it.verdicts?.[m]?.[mo]?.status); const [g, c] = glyph(sts);
+        return `<span class="${c}" title="${esc(shortModel(m))}: ${modes.map((mo, i) => mo + "=" + (sts[i] || "—")).join(", ")}">${g}</span>`; }).join("");
+    }
+    html += `<div class="row ${st.wrong ? "err" : ""} ${it.item_id === S.sel ? "sel" : ""}" data-id="${esc(it.item_id)}">
+      <div class="l1"><span class="id" title="${esc(it.item_id)}">${esc(it.item_id)}</span>
+        <span class="badge b-cell">${esc(it.cell ?? "—")}</span>${dpBadge(it, false)}${it.counterfactual ? `<span class="badge b-cf">Counterfactual</span>` : ""}
+        <span class="gold">gold ${TF(it.gold)}</span><span class="strip">${strip}</span></div>
+      <div class="cs" title="${esc(it.circuit_str)}">${esc(it.circuit_str)}</div></div>`;
+  }
+  $("#list").innerHTML = html || `<div class="empty">No matching items</div>`;
+  $("#cnt").textContent = `${S.list.length} / ${S.data ? S.data.items.length : 0} items · ${nErr} with wrong`;
+  $("#fDir").textContent = S.dir === 1 ? "↓" : "↑";
+  if (!S.list.some(i => i.item_id === S.sel)) S.sel = S.list.length ? S.list[0].item_id : null;
+  markSel(false);
+  renderDetail();
+}
+function markSel(scroll){
+  document.querySelectorAll("#list .row.sel").forEach(e => e.classList.remove("sel"));
+  if (S.sel == null) return;
+  const el = [...document.querySelectorAll("#list .row")].find(e => e.dataset.id === S.sel);
+  if (el) { el.classList.add("sel"); el.scrollIntoView({ block: "nearest" }); }
+}
+function move(d){
+  if (!S.list.length) return;
+  let i = S.list.findIndex(x => x.item_id === S.sel);
+  i = Math.max(0, Math.min(S.list.length - 1, i + d));
+  S.sel = S.list[i].item_id; S.view = "stated";
+  markSel(true); renderDetail();
+}
+
+// ---------- circuit evaluation / drawing ----------
+function applyOp(op, a){
+  switch (op) {
+    case "AND": return a.every(Boolean);
+    case "OR": return a.some(Boolean);
+    case "XOR": return a.filter(Boolean).length % 2 === 1;
+    case "NAND": return !a.every(Boolean);
+    case "NOR": return !a.some(Boolean);
+    case "IMPLIES": return !a[0] || !!a[1];
+    case "IFF": return a[0] === a[1];
+    case "NOT": return !a[0];
+  }
+  return false;
+}
+function valuesFor(it, P){
+  const out = {};
+  (function ev(n){
+    if (!n.children || !n.children.length) out[n.id] = n.var === "P" ? P : !!(it.assignment || {})[n.var];
+    else out[n.id] = applyOp(n.op, n.children.map(ev));
+    return out[n.id];
+  })(it.tree);
+  const given = it.node_values && it.node_values[P ? "P1" : "P0"];
+  return Object.assign(out, given || {});
+}
+function circuitSVG(it){
+  const tree = it.tree;
+  const statedKey = it.P_assigned ? "P1" : "P0";
+  const key = S.view === "stated" ? statedKey : S.view;
+  const nv = valuesFor(it, key === "P1"), nvS = valuesFor(it, statedKey === "P1");
+  const nv0 = valuesFor(it, false), nv1 = valuesFor(it, true);
+  const sens = id => (it.sensitivity && id in it.sensitivity) ? !!it.sensitivity[id] : nv0[id] !== nv1[id];
+  const COLW = 150, ROWH = 74, PADX = 24, PADY = 24, GW = 90, GH = 42, LW = 76, LH = 32;
+  let rows = 0, maxCol = 0; const infos = [];
+  (function build(n){
+    const kids = (n.children || []).map(build);
+    const leaf = !kids.length; let col = 0, row;
+    if (leaf) row = rows++;
+    else { col = 1 + Math.max(...kids.map(k => k.col)); row = kids.reduce((s, k) => s + k.row, 0) / kids.length; }
+    const f = { n, kids, col, row, leaf, w: leaf ? LW : GW, h: leaf ? LH : GH };
+    f.cx = PADX + GW / 2 + col * COLW; f.cy = PADY + 20 + row * ROWH;
+    maxCol = Math.max(maxCol, col); infos.push(f); return f;
+  })(tree);
+  const root = infos[infos.length - 1];
+  const W = PADX * 2 + GW + maxCol * COLW + 70, H = PADY * 2 + 20 + Math.max(0, rows - 1) * ROWH + 24;
+  const cfLabel = `Counterfactual: stated ${TF(it.P_assigned)}, real ${TF(it.P_real)}`;
+  const gray = [], hot = [], nodesSvg = [], marks = [];
+  for (const f of infos) for (const c of f.kids) {
+    const x1 = c.cx + c.w / 2, y1 = c.cy, x2 = f.cx - f.w / 2, y2 = f.cy, xm = (x1 + x2) / 2, on = sens(c.n.id);
+    (on ? hot : gray).push(`<path d="M${x1} ${y1} C${xm} ${y1},${xm} ${y2},${x2 - 3} ${y2}" fill="none" stroke="${on ? "#d9480f" : "#b8bcc2"}" stroke-width="${on ? 3 : 1.6}" marker-end="url(#${on ? "ah" : "ag"})"/>`);
+  }
+  for (const f of infos) {
+    const n = f.n, on = sens(n.id), v = nv[n.id], x = f.cx - f.w / 2, y = f.cy - f.h / 2;
+    const isP = f.leaf && n.var === "P", cf = isP && it.counterfactual;
+    let fill = on ? "#fff4e6" : "#f8f9fa", stroke = on ? "#d9480f" : "#adb5bd", sw = on ? 2.5 : 1.5;
+    if (isP) { fill = "#fff3bf"; }
+    if (cf) { stroke = "#c92a2a"; sw = 3.5; }
+    const prem = f.leaf && it.premises ? it.premises[n.var] : null;
+    const tip = `${n.id}${n.op ? " " + n.op : " " + n.var}  P=F → ${TF(nv0[n.id])}, P=T → ${TF(nv1[n.id])}  sensitivity=${TF(on)}` + (prem ? `\nInput sentence: ${prem}` : "");
+    let g = `<g><title>${esc(tip)}</title><rect x="${x}" y="${y}" width="${f.w}" height="${f.h}" rx="${f.leaf ? 16 : 6}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+    const bx = f.cx + f.w / 2 - 17;
+    if (prem) g += `<text x="${x}" y="${y - 4}" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#868e96">${esc(prem.length > 24 ? prem.slice(0, 23) + "…" : prem)}</text>`;
+    if (f.leaf) g += `<text x="${f.cx - 14}" y="${f.cy + 5}" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="15" font-weight="${isP ? 800 : 600}" fill="#1f2328">${esc(n.var)}</text>`;
+    else g += `<text x="${f.cx - 12}" y="${f.cy + 4}" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11" font-weight="700" fill="#1f2328">${esc(n.op)}</text>` +
+      `<text x="${x + 4}" y="${y - 4}" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#868e96">${esc(n.id)}</text>`;
+    g += `<circle cx="${bx}" cy="${f.cy}" r="10" fill="${v ? "#1c7ed6" : "#495057"}"/><text x="${bx}" y="${f.cy + 4}" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="700" fill="#fff">${TF(v)}</text>`;
+    if (nv[n.id] !== nvS[n.id]) g += `<circle cx="${x + f.w - 2}" cy="${y + 2}" r="8" fill="#d9480f"/><text x="${x + f.w - 2}" y="${y + 5.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">↯</text>`;
+    g += `</g>`; nodesSvg.push(g);
+    if (cf) marks.push(`<text x="${f.cx}" y="${f.cy + f.h / 2 + 14}" text-anchor="middle" font-size="11" font-weight="700" fill="#c92a2a">${esc(cfLabel)}</text>`);
+    else if (isP) marks.push(`<text x="${f.cx}" y="${f.cy + f.h / 2 + 14}" text-anchor="middle" font-size="10.5" fill="#8a6d00">P (fact node)</text>`);
+    if (it.masking_gate_id === n.id && it.D_P === "masked" && it.masking_type !== "cancellation") {
+      const mx = f.cx + f.w / 2 + 10;
+      marks.push(`<line x1="${mx}" y1="${f.cy - 18}" x2="${mx}" y2="${f.cy + 18}" stroke="#c92a2a" stroke-width="6" stroke-linecap="round"/>` +
+        `<text x="${f.cx}" y="${f.cy + f.h / 2 + 14}" text-anchor="middle" font-size="11" font-weight="700" fill="#c92a2a">Masked cut @ ${esc(n.id)}${it.masking_gate_type ? " (" + esc(it.masking_gate_type) + ")" : ""}</text>`);
+    }
+    if (it.merge_gate_id === n.id && it.D_P === "masked" && it.masking_type !== "cut") {
+      marks.push(`<rect x="${x - 5}" y="${y - 5}" width="${f.w + 10}" height="${f.h + 10}" rx="9" fill="none" stroke="#7048e8" stroke-width="2.5" stroke-dasharray="5 3"/>` +
+        `<text x="${f.cx}" y="${f.cy + f.h / 2 + 16}" text-anchor="middle" font-size="11" font-weight="700" fill="#7048e8">Cancellation @ ${esc(n.id)}</text>`);
+    }
+  }
+  marks.push(`<text x="${root.cx + root.w / 2 + 24}" y="${root.cy + 4}" font-size="12" font-weight="700" fill="#1f2328">→ output</text>`);
+  const hasP = infos.some(f => f.leaf && f.n.var === "P");
+  const note = hasP ? "" : `<text x="10" y="14" font-size="11" fill="#868e96">P is not wired into this circuit (disconnected); toggling P0/P1 affects no node</text>`;
+  return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="-apple-system,'PingFang TC','Noto Sans TC',sans-serif">
+    <defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#d9480f"/></marker>
+    <marker id="ag" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#b8bcc2"/></marker></defs>
+    ${note}${gray.join("")}${hot.join("")}${nodesSvg.join("")}${marks.join("")}</svg>`,
+    out0: nv0[tree.id], out1: nv1[tree.id], outShown: nv[tree.id] };
+}
+
+// ---------- detail ----------
+function renderDetail(){
+  const box = $("#detail");
+  const it = S.data && S.data.items.find(x => x.item_id === S.sel);
+  if (!it) { box.innerHTML = `<div class="empty">${S.data ? "No item to display" : "Loading…"}</div>`; return; }
+  let hdr = dpBadge(it, true);
+  const cells = `<span class="badge b-cell">cell ${esc(it.cell ?? "—")}</span>` +
+    (it.counterfactual ? `<span class="badge b-cf">Counterfactual: stated ${TF(it.P_assigned)}, real ${TF(it.P_real)}</span>` : "") +
+    `<span class="badge b-cell">gold ${TF(it.gold)}</span>` +
+    (it.depth != null ? `<span class="badge b-cell">depth ${it.depth}</span>` : "") +
+    (it.level != null ? `<span class="badge b-cell">level ${it.level}</span>` : "");
+  let circ = "";
+  if (it.tree) {
+    const c = circuitSVG(it);
+    const stated = it.P_assigned ? "P1" : "P0";
+    const lbl = k => `P=${k === "P1" ? "T" : "F"}${k === stated ? "(stated)" : ""}`;
+    circ = `<div class="toolbar"><span class="seg" id="viewSeg">
+        <button data-view="stated" class="${S.view === "stated" ? "on" : ""}">stated</button>
+        <button data-view="P0" class="${S.view === "P0" ? "on" : ""}">${lbl("P0")}</button>
+        <button data-view="P1" class="${S.view === "P1" ? "on" : ""}">${lbl("P1")}</button></span>
+        <span class="mono" style="font-size:12px">Output: P=F → <b>${TF(c.out0)}</b> · P=T → <b>${TF(c.out1)}</b>${c.out0 === c.out1 ? " (unchanged)" : " (flipped)"}</span></div>
+      <div id="svgBox">${c.svg}</div>`;
+  } else circ = `<div class="muted">No tree data for this item</div>`;
+  const legend = `<div class="legend">
+    <span><span class="sw box" style="border-color:#d9480f;background:#fff4e6"></span>sensitivity=T: path influenced by P</span>
+    <span><span class="sw line" style="border-color:#d9480f"></span>propagating edge</span>
+    <span><span class="sw box" style="border-color:#adb5bd;background:#f8f9fa"></span><span class="sw line" style="border-color:#b8bcc2"></span>sensitivity=F (unaffected by P)</span>
+    <span><span class="sw box" style="border-color:#adb5bd;background:#fff3bf"></span>P leaf (all occurrences)</span>
+    <span><span class="sw box" style="border-color:#c92a2a;background:#fff3bf"></span>counterfactual point (stated ≠ real)</span>
+    <span><span class="sw bar"></span>masked cut (masking_gate)</span>
+    <span><span class="sw ring"></span>cancellation (merge_gate)</span>
+    <span><span class="sw dot" style="background:#1c7ed6">T</span><span class="sw dot" style="background:#495057">F</span>node value</span>
+    <span><span class="sw dot" style="background:#d9480f">↯</span>node flipped relative to stated</span></div>`;
+  // inputs table
+  const ass = it.assignment || {};
+  const vars = Object.keys(ass);
+  if (!vars.includes("P") && it.P_assigned != null) vars.unshift("P");
+  const inputs = vars.map(v => {
+    const isP = v === "P";
+    const stated = isP ? it.P_assigned : ass[v];
+    const real = isP ? it.P_real : stated;
+    const fact = it.premises ? it.premises[v] : (isP ? it.fact_text : null);
+    return `<tr class="${isP && it.counterfactual ? "wrong" : ""}"><td class="m"><b>${esc(v)}</b></td><td class="m">${TF(stated)}</td>
+      <td class="m">${isP ? TF(real) + (it.counterfactual ? " ⚠ counterfactual" : "") : `<span class="muted">${TF(real)} (fact)</span>`}</td>
+      <td>${fact ? esc(fact) : "—"}${isP && it.fact_kind ? ` <span class="badge b-cell">${esc(it.fact_kind)}</span>` : ""}</td></tr>`;
+  }).join("");
+  const extraRows = (it.premise_extra || []).map(l => `<tr><td class="m muted">(context)</td><td></td><td></td><td>${esc(l)}</td></tr>`).join("");
+  // verdicts
+  const rank = { wrong: 0, nonverdict: 1, correct: 2 };
+  const vr = [];
+  for (const m of S.index.models) for (const mo of S.index.modes) {
+    const v = it.verdicts && it.verdicts[m] && it.verdicts[m][mo];
+    if (v) vr.push({ m, mo, v });
+  }
+  vr.sort((a, b) => (rank[a.v.status] ?? 3) - (rank[b.v.status] ?? 3) || ((a.m === S.model ? 0 : 1) - (b.m === S.model ? 0 : 1)));
+  const verd = vr.length ? `<table class="t"><thead><tr><th>model</th><th>mode</th><th>answer</th><th>status</th><th>fallback</th><th>completion</th><th>Raw input</th></tr></thead><tbody>` +
+    vr.map(({ m, mo, v }) => `<tr class="${v.status === "wrong" ? "wrong" : v.status === "nonverdict" ? "nv" : ""}">
+      <td class="m" title="${esc(m)}">${esc(shortModel(m))}</td><td class="m">${esc(mo)}</td><td class="m">${TF(v.answer)}</td>
+      <td class="st-${esc(v.status)}">${esc(v.status)}</td><td>${v.fallback ? "yes (CoT fallback)" : "—"}</td>
+      <td>${v.text ? `<details class="dd"><summary>Expand (${v.text.length} chars)</summary><pre class="txt">${esc(v.text)}</pre></details>` : "—"}</td>
+      <td>${(rt => `<details class="dd"><summary>Raw input</summary><pre class="txt">${esc(rt)}</pre></details>`)(v.request_text ?? (v.request_tail != null ? it.prompt + v.request_tail : it.prompt))}</td></tr>`).join("") + `</tbody></table>`
+    : `<div class="muted">No model results for this item</div>`;
+  const meta = [["base_id", it.base_id], ["condition", it.condition], ["shape", it.shape], ["masking_gate", it.masking_gate_id ? `${it.masking_gate_id}${it.masking_gate_type ? " (" + it.masking_gate_type + ")" : ""}` : null],
+    ["merge_gate", it.merge_gate_id], ["wired", it.wired == null ? null : String(it.wired)], ["n_wrong / n_judged", it.n_wrong != null ? `${it.n_wrong} / ${it.n_judged}` : null]]
+    .filter(x => x[1] != null && x[1] !== "").map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+  box.innerHTML = `<h2>${esc(it.item_id)}</h2>
+    <div class="dh">${hdr}${cells}</div>
+    <div class="formula">${esc(it.circuit_str)}</div>
+    <div class="card"><h3>Circuit (leaves on the left, output on the right)</h3>${circ}${legend}</div>
+    <div class="card"><h3>Inputs</h3><table class="t"><thead><tr><th>variable</th><th>stated</th><th>real</th><th>premise sentence (as given in the prompt)</th></tr></thead><tbody>${inputs}${extraRows}</tbody></table>
+      <div style="margin-top:6px" class="mono">gold = <b>${TF(it.gold)}</b></div><dl class="kv" style="margin-top:6px">${meta}</dl></div>
+    <div class="card"><details class="dd"><summary>prompt</summary><pre class="txt">${esc(it.prompt)}</pre></details></div>
+    <div class="card"><h3>Model verdicts (wrong first)</h3>${verd}</div>`;
+}
+
+// ---------- difficulty (reads index.difficulty, computed by build.py) ----------
+const DF = { mode: "direct", view: "level", cond: "all", model: "", split: false };
+const DF_FAMS = [["L","v1 L"],["basic_L","basic L"],["tiu_L","tiu L"],["v2_chain","v2 chain"],["v2_dag","v2 DAG"],["v2tiu_chain","v2tiu chain"],["v2tiu_dag","v2tiu DAG"]];
+const DF_CONDS = ["symbolic","nonce","aligned","counterfactual","not_wired"];
+const DF_COND_LABEL = {all:"all conditions", symbolic:"symbolic (bare letters)", nonce:"made-up-word facts", aligned:"facts match reality", counterfactual:"facts contradict reality", not_wired:"P not wired"};
+const DF_COND_HEAD = {all:"all", symbolic:"symbolic", nonce:"nonce words", aligned:"aligned", counterfactual:"counterfact.", not_wired:"P not wired"};
+const dfLvl = d => (d.shape === "dag" ? "N" : "L") + d.level;
+const dfConds = c => c === "all" ? DF_CONDS : [c];
+function dfAgg(dss, conds, models, mode){
+  const D = S.index.difficulty; let c = 0, w = 0, nv = 0;
+  for (const d of dss) for (const k of conds) for (const m of models) {
+    const x = D.cells[d.id]?.[k]?.[m]?.[mode]; if (x) { c += x[0]; w += x[1]; nv += x[2]; }
+  }
+  return { c, w, nv, j: c + w, n: c + w + nv };
+}
+function dfCounts(r, cond){ // [items, base circuits]; screen and confirm share base circuits, so pooled rows use the "family:level" entry
+  const key = r.dss.length > 1 ? `${r.fam}:${r.level}` : r.dss[0].id;
+  return S.index.difficulty.counts[key]?.[cond] || [0, 0];
+}
+function dfRows(){ // [{fam, label, dss}]
+  const out = [];
+  for (const [fam, flabel] of DF_FAMS) {
+    const ds = S.index.datasets.filter(d => d.family === fam);
+    const byKey = new Map();
+    for (const d of ds) {
+      const key = d.level + (DF.split ? "|" + (d.stage || "") : "");
+      if (!byKey.has(key)) byKey.set(key, { fam, flabel, level: d.level, stage: d.stage, label: (fam.startsWith("basic") || fam.startsWith("tiu") ? flabel.split(" ")[0] + " " : "") + dfLvl(d) + (DF.split && d.stage ? " · " + d.stage : ""), dss: [] });
+      byKey.get(key).dss.push(d);
+    }
+    out.push(...[...byKey.values()].sort((a, b) => a.level - b.level || String(a.stage).localeCompare(b.stage)));
+  }
+  return out;
+}
+function dfTd(a, title, cls = ""){
+  const e = a ? errRate(a.w, a.j, a.nv) : null;
+  if (!a || !e.d) return `<td class="e none ${cls}" title="${esc(title)}">${a && a.n ? "nv " + a.n : "—"}</td>`;
+  const r = e.k / e.d, k = r >= 0.5 ? "hi2" : r >= 0.4 ? "hi" : r <= 0.25 ? "lo" : "";
+  const nv = a.nv ? ` · nv ${(100 * a.nv / a.n).toFixed(0)}%` : "";
+  return `<td class="e ${k} ${cls}" title="${esc(title)}\nnon-verdicts excluded: wrong ${a.w} / judged ${a.j} = ${(100*a.w/(a.j||1)).toFixed(1)}%\nnon-verdicts counted as wrong: ${a.w + a.nv} / ${a.n} = ${(100*(a.w+a.nv)/(a.n||1)).toFixed(1)}%\nnon-verdict ${a.nv} of ${a.n}"><i style="width:${(r*100).toFixed(1)}%"></i><b>${(100*r).toFixed(r < 0.1 && r > 0 ? 1 : 0)}%</b><small>${e.k}/${e.d}${nv}</small></td>`;
+}
+function dfSpark(rows, fn){ // small bar chart, one bar per level; dashed line at 50%
+  const H = 26, bw = 8, W = rows.length * (bw + 2) + 2;
+  let g = "";
+  rows.forEach((r, i) => {
+    const a = fn(r), ea = a ? errRate(a.w, a.j, a.nv) : null; if (!a || !ea.d) { g += `<rect x="${2 + i*(bw+2)}" y="${H-1}" width="${bw}" height="1" fill="#ccc"/>`; return; }
+    const e = ea.k / ea.d, h = Math.max(1, e * H);
+    g += `<rect x="${2 + i*(bw+2)}" y="${(H-h).toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" fill="${e >= 0.4 ? "#c92a2a" : "#6b7280"}"><title>${esc(r.label)}: ${(100*e).toFixed(0)}% (${ea.k}/${ea.d})</title></rect>`;
+  });
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="#555" stroke-dasharray="3 2" stroke-width="1"/>${g}</svg>`;
+}
+function renderDifficulty(){
+  const I = S.index, D = I.difficulty;
+  if (!D) { $("#dfScroll").innerHTML = `<div class="empty">index.json has no <code>difficulty</code> block; rebuild with viewer/build.py</div>`; return; }
+  $("#dfMode").innerHTML = I.modes.map(m => `<button data-k="mode" data-v="${m}" class="${DF.mode===m?"on":""}">${m}</button>`).join("");
+  $("#dfView").innerHTML = [["level","level × model"],["cond","level × condition"],["model","per model"]].map(([v,l]) => `<button data-k="view" data-v="${v}" class="${DF.view===v?"on":""}">${l}</button>`).join("");
+  $("#dfCondL").style.display = DF.view === "cond" ? "none" : "";
+  $("#dfModelL").style.display = DF.view === "cond" ? "" : "none";
+  $("#dfSplit").checked = DF.split;
+  const rows = dfRows(), mode = DF.mode, models = I.models;
+  let h = "";
+  if (DF.view === "level") {
+    h = `<table class="dz"><thead><tr><th></th><th title="items / base circuits for this condition">n</th>` +
+      models.map(m => `<th title="${esc(m)}">${esc(shortModel(m).slice(0, 12))}</th>`).join("") + `<th class="sep">all models</th></tr></thead><tbody>`;
+    let last = "";
+    for (const r of rows) {
+      if (r.flabel !== last) { last = r.flabel; h += `<tr class="grp"><td colspan="${models.length + 3}">${esc(r.flabel)}</td></tr>`; }
+      const cs = dfConds(DF.cond), [n, b] = dfCounts(r, DF.cond);
+      h += `<tr><td class="rl">${esc(r.label)}</td><td class="rl muted" title="items / base circuits"><small>${n}/${b}</small></td>` +
+        models.map(m => dfTd(dfAgg(r.dss, cs, [m], mode), `${r.label} × ${m} (${DF_COND_LABEL[DF.cond]})`)).join("") +
+        dfTd(dfAgg(r.dss, cs, models, mode), `${r.label} × all models`, "all") + `</tr>`;
+    }
+  } else if (DF.view === "cond") {
+    const ms = DF.model ? [DF.model] : models;
+    h = `<table class="dz"><thead><tr><th></th><th title="items / base circuits (all conditions)">n</th>` +
+      ["all", ...DF_CONDS].map((c, i) => `<th class="${i===1?"sep":""}" title="${esc(DF_COND_LABEL[c])}">${DF_COND_HEAD[c]}</th>`).join("") + `</tr></thead><tbody>`;
+    let last = "";
+    for (const r of rows) {
+      if (r.flabel !== last) { last = r.flabel; h += `<tr class="grp"><td colspan="8">${esc(r.flabel)}</td></tr>`; }
+      const [n, b] = dfCounts(r, "all");
+      h += `<tr><td class="rl">${esc(r.label)}</td><td class="rl muted"><small>${n}/${b}</small></td>` +
+        ["all", ...DF_CONDS].map(c => {
+          const [cn, cb] = dfCounts(r, c);
+          return dfTd(dfAgg(r.dss, dfConds(c === "all" ? "all" : c), ms, mode), `${r.label} × ${DF_COND_LABEL[c]} (${cn} items, ${cb} base circuits)`, c === "all" ? "all" : "");
+        }).join("") + `</tr>`;
+    }
+  } else {
+    const famRows = DF_FAMS.map(([fam]) => ({ fam, rs: rows.filter(r => r.fam === fam) })).filter(f => f.rs.length);
+    h = `<table class="dz"><thead><tr><th></th><th>overall</th>` +
+      DF_CONDS.map((c, i) => `<th class="${i===0?"sep":""}" title="${esc(DF_COND_LABEL[c])}">${DF_COND_HEAD[c]}</th>`).join("") +
+      famRows.map((f, i) => `<th class="${i===0?"sep":""}">${esc(DF_FAMS.find(x => x[0]===f.fam)[1])}</th>`).join("") + `</tr></thead><tbody>`;
+    const cs = dfConds(DF.cond), allDs = I.datasets;
+    for (const m of [...models, ""]) {
+      const ms = m ? [m] : models;
+      h += `<tr><td class="rl">${m ? esc(shortModel(m)) : "<b>all models</b>"}</td>` +
+        dfTd(dfAgg(allDs, cs, ms, mode), `${m || "all models"} overall (${DF_COND_LABEL[DF.cond]}, pooled over all levels)`, m ? "" : "all") +
+        DF_CONDS.map(c => dfTd(dfAgg(allDs, [c], ms, mode), `${m || "all models"} × ${DF_COND_LABEL[c]}, pooled over all levels`)).join("") +
+        famRows.map(f => `<td class="sp" title="bars: one per level (${f.rs.map(r=>r.label).join(", ")}), ${esc(DF_COND_LABEL[DF.cond])}">${dfSpark(f.rs, r => dfAgg(r.dss, cs, ms, mode))}</td>`).join("") + `</tr>`;
+    }
+  }
+  $("#dfScroll").innerHTML = h + `</tbody></table><div class="dzleg">
+    <span><span class="sw" style="background:rgba(43,138,62,.45)"></span>≤ 25% error</span>
+    <span><span class="sw" style="background:rgba(230,119,0,.6)"></span>≥ 40% (near chance)</span>
+    <span><span class="sw" style="background:rgba(201,42,42,.7)"></span>≥ 50% (at or past chance)</span>
+    <span>dashed line = 50% chance; bar length = error rate (header toggle chooses whether non-verdicts count as wrong); "nv" = non-verdict share of all rows; n = items / base circuits; levels pooled over screen and confirm unless split</span></div>`;
+}
+function buildDifficultyControls(){
+  const I = S.index;
+  opts($("#dfCond"), ["all", ...DF_CONDS].map(c => [c, DF_COND_LABEL[c]]), DF.cond);
+  opts($("#dfModel"), [["", "all models"], ...I.models.map(m => [m, shortModel(m)])], DF.model);
+}
+$("#dfCtl").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (b) { DF[b.dataset.k] = b.dataset.v; renderDifficulty(); } });
+$("#nvWrong").addEventListener("change", e => { NV.wrong = e.target.checked; renderMatrix(); if ($("#diffWrap").open) renderDifficulty(); if (TAB === "baseline") renderBaseline(); if (TAB === "conditions") renderConditions(); });
+$("#dfCond").addEventListener("change", e => { DF.cond = e.target.value; renderDifficulty(); e.target.blur(); });
+$("#dfModel").addEventListener("change", e => { DF.model = e.target.value; renderDifficulty(); e.target.blur(); });
+$("#dfSplit").addEventListener("change", e => { DF.split = e.target.checked; renderDifficulty(); });
+$("#diffWrap").addEventListener("toggle", () => { if ($("#diffWrap").open) renderDifficulty(); });
+
+
+// ---------- tabs (one section visible at a time; hash keeps the tab on reload) ----------
+const TABS = [["matrix","Overview"],["difficulty","Difficulty"],["items","Items"],["baseline","基線錯誤率"],["conditions","Conditions"]];
+let TAB = "items";
+function setTab(t, push = true){
+  if (!TABS.some(x => x[0] === t)) t = "items";
+  TAB = t; document.body.dataset.tab = t;
+  $("#tabs").innerHTML = TABS.map(([k, l]) => `<button data-tab="${k}" class="${k === t ? "on" : ""}">${esc(l)}</button>`).join("");
+  if (push && location.hash !== "#" + t) history.replaceState(null, "", location.search + "#" + t);
+  if (!S.index) return;
+  if (t === "matrix") { $("#matrixWrap").open = true; renderMatrix(); }
+  else if (t === "difficulty") { $("#diffWrap").open = true; renderDifficulty(); }
+  else if (t === "baseline") renderBaseline();
+  else if (t === "conditions") renderConditions();
+}
+$("#tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (b) setTab(b.dataset.tab); });
+addEventListener("hashchange", () => setTab(location.hash.slice(1), false));
+
+// ---------- baseline tab ----------
+const BL = { mode: "direct", data: null, err: null };
+async function loadBaseline(){
+  if (BL.data || BL.err) return;
+  try { const r = await fetch(BASE + "baseline.json"); if (!r.ok) throw new Error("HTTP " + r.status); BL.data = await r.json(); }
+  catch (e) { BL.err = e.message; }
+}
+function blCell(e, title){
+  if (!e || !e.n) return `<td class="e none" title="${esc(title)}">—</td>`;
+  const k = NV.wrong ? e.wrong_nv : e.wrong, d = NV.wrong ? e.n : e.answered;
+  const unp = e.unparsed + e.nonverdict + e.api_error;
+  const small = `n=${e.n}${unp ? ` · unparsed ${unp}` : ""}`;
+  const tip = `${esc(title)}\nn = ${e.n} rows\nunparsed/truncated ${e.unparsed}, explicit non-answer ${e.nonverdict}, API error ${e.api_error}\nnon-verdicts excluded: wrong ${e.wrong} / answered ${e.answered}${e.answered ? " = " + (100*e.wrong/e.answered).toFixed(1) + "%" : ""}\nnon-verdicts counted as wrong: ${e.wrong_nv} / ${e.n} = ${(100*e.wrong_nv/e.n).toFixed(1)}%`;
+  if (!d) return `<td class="e none up" title="${tip}">no answer<small>${small}</small></td>`;
+  const r = k / d, c = r >= 0.5 ? "hi2" : r >= 0.4 ? "hi" : r <= 0.25 ? "lo" : "";
+  return `<td class="e ${c}${unp ? " up" : ""}" title="${tip}"><i style="width:${(r*100).toFixed(1)}%"></i><b>${(100*r).toFixed(r < 0.1 && r > 0 ? 1 : 0)}%</b><small>${small}</small></td>`;
+}
+async function renderBaseline(){
+  const box = $("#blBody");
+  $("#blMode").innerHTML = ["direct","cot"].map(m => `<button data-m="${m}" class="${BL.mode === m ? "on" : ""}">${m}</button>`).join("");
+  await loadBaseline();
+  if (BL.err) { box.innerHTML = `<div class="empty">Cannot load <code>${esc(BASE)}baseline.json</code> (${esc(BL.err)}).<br>Run <code>python viewer/baseline.py</code> from the repo root.</div>`; return; }
+  const D = BL.data;
+  box.innerHTML = D.designs.map(d => {
+    const rows = D.models.map(m => {
+      const per = d.modes[BL.mode][m] || [];
+      return `<tr><td class="rl">${esc(shortModel(m))}</td>` + d.levels.map((lv, i) => blCell(per[i], `${shortModel(m)} · ${d.label} ${lv} · ${BL.mode}`)).join("") + `</tr>`;
+    }).join("");
+    return `<h3>${esc(d.label)} · ${BL.mode}</h3><table class="dz bl"><thead><tr><th></th>${d.levels.map(l => `<th>${esc(l)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+  }).join("") + `<div class="dzleg"><span>dashed line = 50% (chance); bar length = error rate; "—" = no data; generated ${esc(D.generated_at || "?")}</span></div>`;
+}
+$("#blMode").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (b) { BL.mode = b.dataset.m; renderBaseline(); } });
+
+// ---------- conditions tab (A/B/C/D per circuit design; data/conditions.json from viewer/conditions.py) ----------
+const CD = { mode: "direct", group: "", data: null, err: null };
+async function loadConditions(){
+  if (CD.data || CD.err) return;
+  try { const r = await fetch(BASE + "conditions.json"); if (!r.ok) throw new Error("HTTP " + r.status); CD.data = await r.json(); }
+  catch (e) { CD.err = e.message; }
+}
+const cdPct = (x, nd = 1) => (100 * x).toFixed(nd);
+const cdSigned = x => { const v = (100 * x).toFixed(1); return Number(v) === 0 ? "0.0" : (x > 0 ? "+" : "\u2212") + Math.abs(Number(v)).toFixed(1); };
+function cdRate(c, title, x = ""){
+  if (!c || !c[1]) return `<td class="e none ${x}" title="${esc(title)}">\u2014</td>`;
+  const r = c[0] / c[1];
+  return `<td class="e ${x}" title="${esc(title)}\nwrong ${c[0]} of ${c[1]} counted rows"><b>${cdPct(r)}%</b><small>n=${c[1]}</small></td>`;
+}
+function cdEffect(t, title, sep){
+  if (!t || t[0] == null) return `<td class="e none${sep ? " sep" : ""}" title="${esc(title)}">\u2014</td>`;
+  const [est, lo, hi] = t, has = lo != null && hi != null, sig = has && (lo > 0 || hi < 0);
+  const cls = sig ? (est > 0 ? " pos" : " neg") : "";
+  const ci = has ? `[${cdSigned(lo)}, ${cdSigned(hi)}]` : "no interval";
+  return `<td class="e${cls}${sep ? " sep" : ""}" title="${esc(title)}\n95% interval ${ci} percentage points${sig ? " (excludes 0)" : ""}"><b>${cdSigned(est)}</b><small>${ci}</small></td>`;
+}
+async function renderConditions(){
+  const box = $("#cdBody");
+  $("#cdMode").innerHTML = ["direct","cot"].map(m => `<button data-m="${m}" class="${CD.mode === m ? "on" : ""}">${m}</button>`).join("");
+  await loadConditions();
+  if (CD.err) { box.innerHTML = `<div class="empty">Cannot load <code>${esc(BASE)}conditions.json</code> (${esc(CD.err)}).<br>Run <code>python viewer/conditions.py</code> from the repo root.</div>`; return; }
+  const D = CD.data, groups = [];
+  for (const s of D.sectors) if (!groups.some(g => g[0] === s.group)) groups.push([s.group, s.group_label]);
+  if (!CD.group || !groups.some(g => g[0] === CD.group)) CD.group = groups[0][0];
+  opts($("#cdGroup"), groups, CD.group);
+  $("#cdLegend").innerHTML = ["A","B","C","D"].map(c => `<b>${c}</b> ${esc(D.conditions[c].slice(3))}`).join(" &nbsp;\u00b7&nbsp; ") +
+    `<br><b>B\u2212A</b> conflict effect &nbsp;\u00b7&nbsp; <b>D\u2212C</b> distraction effect &nbsp;\u00b7&nbsp; <b>(B\u2212A)\u2212(D\u2212C)</b> leakage beyond distraction (percentage points) &nbsp;\u00b7&nbsp; <b>S</b> ${esc(D.conditions.S.slice(3))}` +
+    ` &nbsp;\u00b7&nbsp; A\u2013D: masked bases only; S, N: masked + propagate`;
+  const v = NV.wrong ? "nvw" : "excl", mode = CD.mode;
+  box.innerHTML = D.sectors.filter(s => s.group === CD.group).map(sec => {
+    const rows = sec.rows[mode];
+    if (!rows) return `<h3>${esc(sec.label)} \u00b7 ${mode}</h3><div class="muted">no ${mode} results</div>`;
+    const hasN = sec.design === "v1";
+    const ex = (sec.all_excludes || {})[mode] || [];
+    const names = [...D.models.filter(m => rows[m]), ...Object.keys(rows).filter(m => m !== "all" && !D.models.includes(m)), "all"];
+    const body = names.map(m => {
+      const st = rows[m], d = st[v], nm = m === "all" ? "all models" : shortModel(m);
+      const t = `${nm} \u00b7 ${sec.label} \u00b7 ${mode}`;
+      return `<tr class="${m === "all" ? "allrow" : ""}"><td class="rl">${esc(nm)}<small class="muted"> ${st.n_clusters} bases${m === "all" && ex.length ? " \u00b7 without " + esc(ex.map(shortModel).join(", ")) : ex.includes(m) ? " \u00b7 not in all models" : ""}</small></td>` +
+        ["A","B","C","D"].map(c => cdRate(d[c], `${t}\n${D.conditions[c]}`)).join("") +
+        cdEffect(d.BA, `${t}\nB \u2212 A, conflict effect`, true) + cdEffect(d.DC, `${t}\nD \u2212 C, distraction effect`) + cdEffect(d.LK, `${t}\n(B \u2212 A) \u2212 (D \u2212 C), leakage beyond distraction`) +
+        cdRate(d.S, `${t}\n${D.conditions.S}`, "sep") +
+        (hasN ? cdRate(d.N, `${t}\n${D.conditions.N}`) : "") + `</tr>`;
+    }).join("");
+    const th = (c, l) => `<th title="${esc(D.conditions[c])}"><b>${c}</b>${l}</th>`;
+    return `<h3>${esc(sec.label)} \u00b7 ${mode}</h3><table class="cd"><thead><tr><th></th>` +
+      th("A","wired \u00b7 consistent") + th("B","wired \u00b7 conflict") + th("C","alongside \u00b7 consistent") + th("D","alongside \u00b7 conflict") +
+      `<th class="sep" title="${esc(D.stats.BA)}"><b>B\u2212A</b>conflict effect</th><th title="${esc(D.stats.DC)}"><b>D\u2212C</b>distraction</th><th title="${esc(D.stats.LK)}"><b>(B\u2212A)\u2212(D\u2212C)</b>leakage</th>` +
+      `<th class="sep" title="${esc(D.conditions.S)}"><b>S</b>baseline</th>` + (hasN ? `<th title="${esc(D.conditions.N)}"><b>N</b>made-up words</th>` : "") +
+      `</tr></thead><tbody>${body}</tbody></table>`;
+  }).join("") + `<div class="dzleg"><span>generated by viewer/conditions.py: ${D.n_boot} bootstrap resamples over model \u00d7 base clusters; "\u2014" = condition not run</span></div>`;
+}
+$("#cdMode").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (b) { CD.mode = b.dataset.m; renderConditions(); } });
+$("#cdGroup").addEventListener("change", e => { CD.group = e.target.value; renderConditions(); e.target.blur(); });
+
+// ---------- wiring ----------
+async function selectDataset(id){
+  S.ds = id; $("#fDs").value = id; S.data = null; if (!S.initSel) S.sel = null; S.initSel = false;
+  $("#list").innerHTML = `<div class="empty">Loading ${esc(id)} …</div>`; $("#detail").innerHTML = `<div class="empty">Loading…</div>`;
+  try { const d = await loadDataset(id); if (S.ds !== id) return; S.data = d; }
+  catch (e) { $("#list").innerHTML = `<div class="empty">Load failed: ${esc(e.message)}<br>Make sure you have run <code>.venv/bin/python viewer/build.py</code></div>`; return; }
+  buildCellOpts(); renderMatrix(); renderList();
+}
+function setMode(m){ S.mode = m; $("#fMode").value = m; renderMatrix(); renderList(); }
+function setModel(m){ S.model = m; $("#fModel").value = m; renderMatrix(); renderList(); }
+
+async function init(){
+  let idx;
+  try {
+    const r = await fetch(BASE + "index.json");
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    idx = await r.json();
+  } catch (e) {
+    const f = $("#fatal"); f.hidden = false;
+    f.innerHTML = `<b>Cannot find <code>${esc(BASE)}index.json</code></b> (${esc(e.message)})<br><br>First run <code>.venv/bin/python viewer/build.py</code>, then serve with <code>python3 -m http.server -d viewer 8765</code> and open <code>http://localhost:8765/</code>.` +
+      (location.protocol === "file:" ? `<br><br>Opened via file://; browsers block fetch, so use an http server instead.` : "");
+    $("#matrixWrap").hidden = true; $("#diffWrap").hidden = true; $("#main").hidden = true; $("#baseWrap").hidden = true; return;
+  }
+  S.index = idx;
+  $("#genMeta").textContent = `${BASE === "sample/" ? "[sample] " : ""}generated ${idx.generated_at || "?"} · ${idx.datasets.length} datasets · ${idx.models.length} models`;
+  const first = idx.datasets.find(d => d.has_results) || idx.datasets[0];
+  if (!first) { $("#detail").innerHTML = `<div class="empty">No dataset in index.json</div>`; return; }
+  S.ds = first.id;
+  const qp = new URLSearchParams(location.search);   // optional deep links: ?ds=&model=&mode=&sel=&view=
+  if (idx.datasets.some(d => d.id === qp.get("ds"))) S.ds = qp.get("ds");
+  if (idx.models.includes(qp.get("model"))) S.model = qp.get("model");
+  if (idx.modes.includes(qp.get("mode"))) S.mode = qp.get("mode");
+  if (qp.get("view")) S.view = qp.get("view");
+  S.sel = qp.get("sel"); S.initSel = !!S.sel;
+  buildFilters(); renderMatrix(); buildDifficultyControls();
+  if (qp.get("diff")) { const [v, mo, sp] = qp.get("diff").split(","); if (["level","cond","model"].includes(v)) DF.view = v; if (idx.modes.includes(mo)) DF.mode = mo; DF.split = sp === "split"; $("#diffWrap").open = true; }  // ?diff=view[,mode[,split]]
+  { const h = location.hash.slice(1); setTab(TABS.some(x => x[0] === h) ? h : (qp.get("diff") ? "difficulty" : "items"), false); }
+  await selectDataset(S.ds);
+}
+
+function onFilter(id, key, post){
+  $(id).addEventListener(id === "#fQ" ? "input" : "change", e => {
+    S[key] = e.target.value; if (post) post(); renderList(); renderMatrix();
+    if (e.target.tagName === "SELECT") e.target.blur();
+  });
+}
+onFilter("#fModel", "model"); onFilter("#fMode", "mode"); onFilter("#fCell", "cell"); onFilter("#fDp", "dp");
+onFilter("#fMt", "mt"); onFilter("#fStatus", "status"); onFilter("#fQ", "q"); onFilter("#fSort", "sort");
+$("#fDs").addEventListener("change", e => { selectDataset(e.target.value); e.target.blur(); });
+$("#fDir").addEventListener("click", () => { S.dir = -S.dir; renderList(); });
+$("#mxMode").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setMode(b.dataset.mode); });
+$("#matrixScroll").addEventListener("click", e => {
+  const c = e.target.closest("[data-ds],[data-model]"); if (!c) return;
+  if (TAB !== "items") setTab("items");
+  if (c.dataset.model !== undefined) S.model = c.dataset.model === S.model && !c.dataset.ds ? "" : c.dataset.model;
+  $("#fModel").value = S.model;
+  if (c.dataset.ds && c.dataset.ds !== S.ds) selectDataset(c.dataset.ds); else { renderMatrix(); renderList(); }
+});
+$("#list").addEventListener("click", e => {
+  const r = e.target.closest(".row"); if (!r) return;
+  S.sel = r.dataset.id; S.view = "stated"; markSel(false); renderDetail();
+});
+$("#detail").addEventListener("click", e => {
+  const b = e.target.closest("#viewSeg button"); if (!b) return;
+  S.view = b.dataset.view; const sc = $("#svgBox").scrollLeft; renderDetail(); $("#svgBox").scrollLeft = sc;
+});
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const t = e.target;
+  if (t && /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) return;
+  if (TAB !== "items") return;
+  if (e.key === "j" || e.key === "ArrowDown") { e.preventDefault(); move(1); }
+  else if (e.key === "k" || e.key === "ArrowUp") { e.preventDefault(); move(-1); }
+});
+init();
+</script>
+</body>
+</html>

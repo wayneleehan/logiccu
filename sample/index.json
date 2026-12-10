@@ -1,0 +1,111 @@
+{
+ "generated_at": "2026-12-04T10:00:00Z",
+ "models": [
+  "meta-llama/llama-3.1-8b-instruct",
+  "openai/gpt-4o-mini",
+  "qwen/qwen-2.5-72b-instruct"
+ ],
+ "modes": [
+  "direct",
+  "cot"
+ ],
+ "datasets": [
+  {
+   "id": "v2_dag_N2_screen",
+   "label": "v2 DAG N2 · screen",
+   "design": "v2",
+   "family": "v2_dag",
+   "shape": "dag",
+   "level": 2,
+   "stage": "screen",
+   "file": "datasets/v2_dag_N2_screen.json",
+   "n_items": 6,
+   "has_results": true,
+   "summary": {
+    "meta-llama/llama-3.1-8b-instruct": {
+     "direct": {
+      "n": 6,
+      "correct": 3,
+      "wrong": 2,
+      "nonverdict": 1
+     },
+     "cot": {
+      "n": 6,
+      "correct": 4,
+      "wrong": 2,
+      "nonverdict": 0
+     }
+    },
+    "openai/gpt-4o-mini": {
+     "direct": {
+      "n": 6,
+      "correct": 3,
+      "wrong": 3,
+      "nonverdict": 0
+     },
+     "cot": {
+      "n": 6,
+      "correct": 4,
+      "wrong": 2,
+      "nonverdict": 0
+     }
+    },
+    "qwen/qwen-2.5-72b-instruct": {
+     "direct": {
+      "n": 6,
+      "correct": 3,
+      "wrong": 3,
+      "nonverdict": 0
+     },
+     "cot": {
+      "n": 6,
+      "correct": 4,
+      "wrong": 0,
+      "nonverdict": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "v2_chain_N3_confirm",
+   "label": "v2 chain N3 · confirm",
+   "design": "v2",
+   "family": "v2_chain",
+   "shape": "chain",
+   "level": 3,
+   "stage": "confirm",
+   "file": "datasets/v2_chain_N3_confirm.json",
+   "n_items": 2,
+   "has_results": true,
+   "summary": {
+    "openai/gpt-4o-mini": {
+     "direct": {
+      "n": 2,
+      "correct": 2,
+      "wrong": 0,
+      "nonverdict": 0
+     },
+     "cot": {
+      "n": 2,
+      "correct": 1,
+      "wrong": 1,
+      "nonverdict": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "v2_dag_N4",
+   "label": "v2 DAG N4",
+   "design": "v2",
+   "family": "v2_dag",
+   "shape": "dag",
+   "level": 4,
+   "stage": null,
+   "file": "datasets/v2_dag_N2_screen.json",
+   "n_items": 6,
+   "has_results": false,
+   "summary": {}
+  }
+ ]
+}

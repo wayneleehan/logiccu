@@ -1,0 +1,2053 @@
+{
+ "generated_at": "2026-12-10T02:22:13Z",
+ "definition": "symbolic baseline = pure symbolic variables, no facts; pooled over masked and propagate bases",
+ "models": [
+  "qwen/qwen3.5-9b",
+  "qwen/qwen3.5-27b",
+  "meta-llama/llama-3.1-8b-instruct",
+  "meta-llama/llama-3.1-70b-instruct",
+  "google/gemma-3-12b-it",
+  "google/gemma-3-27b-it",
+  "google/gemini-4-hydrogen",
+  "openai/gpt-6.1-terra",
+  "anthropic/claude-sonnet-5.5"
+ ],
+ "designs": [
+  {
+   "id": "v1_tree",
+   "label": "v1 tree L1-L4",
+   "levels": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "modes": {
+    "direct": {
+     "qwen/qwen3.5-9b": [
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 4,
+       "wrong_nv": 4
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 16,
+       "wrong_nv": 16
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 30,
+       "wrong_nv": 30
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 20,
+       "wrong_nv": 20
+      }
+     ],
+     "qwen/qwen3.5-27b": [
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 14,
+       "wrong_nv": 14
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 26,
+       "wrong_nv": 26
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 21,
+       "wrong_nv": 21
+      }
+     ],
+     "meta-llama/llama-3.1-8b-instruct": [
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 13,
+       "wrong_nv": 13
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 15,
+       "wrong_nv": 15
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 28,
+       "wrong_nv": 28
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 26,
+       "wrong_nv": 26
+      }
+     ],
+     "meta-llama/llama-3.1-70b-instruct": [
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 6,
+       "wrong_nv": 6
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 19,
+       "wrong_nv": 19
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 25,
+       "wrong_nv": 25
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 23,
+       "wrong_nv": 23
+      }
+     ],
+     "google/gemma-3-12b-it": [
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 10,
+       "wrong_nv": 10
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 20,
+       "wrong_nv": 20
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 33,
+       "wrong_nv": 33
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 27,
+       "wrong_nv": 27
+      }
+     ],
+     "google/gemma-3-27b-it": [
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 5,
+       "wrong_nv": 5
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 19,
+       "wrong_nv": 19
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 31,
+       "wrong_nv": 31
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 24,
+       "wrong_nv": 24
+      }
+     ],
+     "google/gemini-4-hydrogen": [
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      }
+     ],
+     "openai/gpt-6.1-terra": [
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 1,
+       "wrong_nv": 1
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 3,
+       "wrong_nv": 3
+      }
+     ],
+     "anthropic/claude-sonnet-5.5": [
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 60,
+       "unparsed": 1,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 59,
+       "wrong": 0,
+       "wrong_nv": 1
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      }
+     ]
+    },
+    "cot": {
+     "qwen/qwen3.5-9b": [
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      }
+     ],
+     "qwen/qwen3.5-27b": [
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      }
+     ],
+     "meta-llama/llama-3.1-8b-instruct": [
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 7,
+       "wrong_nv": 7
+      },
+      {
+       "n": 60,
+       "unparsed": 1,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 59,
+       "wrong": 7,
+       "wrong_nv": 8
+      },
+      {
+       "n": 60,
+       "unparsed": 2,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 58,
+       "wrong": 12,
+       "wrong_nv": 14
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 16,
+       "wrong_nv": 16
+      }
+     ],
+     "meta-llama/llama-3.1-70b-instruct": [
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 2,
+       "wrong_nv": 2
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 2,
+       "wrong_nv": 2
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      }
+     ],
+     "google/gemma-3-12b-it": [
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 9,
+       "wrong_nv": 9
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 10,
+       "wrong_nv": 10
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 7,
+       "wrong_nv": 7
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 15,
+       "wrong_nv": 15
+      }
+     ],
+     "google/gemma-3-27b-it": [
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 4,
+       "wrong_nv": 4
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 11,
+       "wrong_nv": 11
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 12,
+       "wrong_nv": 12
+      }
+     ],
+     "google/gemini-4-hydrogen": [
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      }
+     ],
+     "openai/gpt-6.1-terra": [
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      }
+     ],
+     "anthropic/claude-sonnet-5.5": [
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 60,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 60,
+       "wrong": 0,
+       "wrong_nv": 0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "v2_dag",
+   "label": "v2 non-tree N2-N8",
+   "levels": [
+    "N2",
+    "N3",
+    "N4",
+    "N5",
+    "N6",
+    "N7",
+    "N8"
+   ],
+   "modes": {
+    "direct": {
+     "qwen/qwen3.5-9b": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 23,
+       "wrong_nv": 23
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 37,
+       "wrong_nv": 37
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 29,
+       "wrong_nv": 29
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 32,
+       "wrong_nv": 32
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 31,
+       "wrong_nv": 31
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 32,
+       "wrong_nv": 32
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 34,
+       "wrong_nv": 34
+      }
+     ],
+     "qwen/qwen3.5-27b": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 18,
+       "wrong_nv": 18
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 32,
+       "wrong_nv": 32
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 23,
+       "wrong_nv": 23
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 31,
+       "wrong_nv": 31
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 27,
+       "wrong_nv": 27
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 28,
+       "wrong_nv": 28
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 33,
+       "wrong_nv": 33
+      }
+     ],
+     "meta-llama/llama-3.1-8b-instruct": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 30,
+       "wrong_nv": 30
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 38,
+       "wrong_nv": 38
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 27,
+       "wrong_nv": 27
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 34,
+       "wrong_nv": 34
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 33,
+       "wrong_nv": 33
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 33,
+       "wrong_nv": 33
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 38,
+       "wrong_nv": 38
+      }
+     ],
+     "meta-llama/llama-3.1-70b-instruct": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 26,
+       "wrong_nv": 26
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 37,
+       "wrong_nv": 37
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 31,
+       "wrong_nv": 31
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 34,
+       "wrong_nv": 34
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 31,
+       "wrong_nv": 31
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 29,
+       "wrong_nv": 29
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 40,
+       "wrong_nv": 40
+      }
+     ],
+     "google/gemma-3-12b-it": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 22,
+       "wrong_nv": 22
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 31,
+       "wrong_nv": 31
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 29,
+       "wrong_nv": 29
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 29,
+       "wrong_nv": 29
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 35,
+       "wrong_nv": 35
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 34,
+       "wrong_nv": 34
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 36,
+       "wrong_nv": 36
+      }
+     ],
+     "google/gemma-3-27b-it": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 26,
+       "wrong_nv": 26
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 42,
+       "wrong_nv": 42
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 29,
+       "wrong_nv": 29
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 34,
+       "wrong_nv": 34
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 32,
+       "wrong_nv": 32
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 37,
+       "wrong_nv": 37
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 33,
+       "wrong_nv": 33
+      }
+     ],
+     "google/gemini-4-hydrogen": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 68,
+       "unparsed": 1,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 67,
+       "wrong": 0,
+       "wrong_nv": 1
+      }
+     ],
+     "openai/gpt-6.1-terra": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 2,
+       "wrong_nv": 2
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 4,
+       "wrong_nv": 4
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 11,
+       "wrong_nv": 11
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 17,
+       "wrong_nv": 17
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 11,
+       "wrong_nv": 11
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 22,
+       "wrong_nv": 22
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 22,
+       "wrong_nv": 22
+      }
+     ],
+     "anthropic/claude-sonnet-5.5": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "cot": {
+     "qwen/qwen3.5-9b": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 1,
+       "wrong_nv": 1
+      },
+      {
+       "n": 68,
+       "unparsed": 2,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 66,
+       "wrong": 3,
+       "wrong_nv": 5
+      },
+      {
+       "n": 68,
+       "unparsed": 1,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 67,
+       "wrong": 3,
+       "wrong_nv": 4
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 7,
+       "wrong_nv": 7
+      },
+      {
+       "n": 68,
+       "unparsed": 2,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 66,
+       "wrong": 9,
+       "wrong_nv": 11
+      },
+      {
+       "n": 68,
+       "unparsed": 2,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 66,
+       "wrong": 8,
+       "wrong_nv": 10
+      },
+      {
+       "n": 68,
+       "unparsed": 2,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 66,
+       "wrong": 13,
+       "wrong_nv": 15
+      }
+     ],
+     "qwen/qwen3.5-27b": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 68,
+       "unparsed": 3,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 65,
+       "wrong": 0,
+       "wrong_nv": 3
+      },
+      {
+       "n": 68,
+       "unparsed": 1,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 67,
+       "wrong": 0,
+       "wrong_nv": 1
+      },
+      {
+       "n": 68,
+       "unparsed": 1,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 67,
+       "wrong": 0,
+       "wrong_nv": 1
+      }
+     ],
+     "meta-llama/llama-3.1-8b-instruct": [
+      {
+       "n": 68,
+       "unparsed": 10,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 58,
+       "wrong": 10,
+       "wrong_nv": 20
+      },
+      {
+       "n": 68,
+       "unparsed": 5,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 63,
+       "wrong": 21,
+       "wrong_nv": 26
+      },
+      {
+       "n": 68,
+       "unparsed": 14,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 54,
+       "wrong": 16,
+       "wrong_nv": 30
+      },
+      {
+       "n": 68,
+       "unparsed": 5,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 63,
+       "wrong": 25,
+       "wrong_nv": 30
+      },
+      {
+       "n": 68,
+       "unparsed": 12,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 56,
+       "wrong": 23,
+       "wrong_nv": 35
+      },
+      {
+       "n": 68,
+       "unparsed": 3,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 65,
+       "wrong": 32,
+       "wrong_nv": 35
+      },
+      {
+       "n": 68,
+       "unparsed": 7,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 61,
+       "wrong": 26,
+       "wrong_nv": 33
+      }
+     ],
+     "meta-llama/llama-3.1-70b-instruct": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 7,
+       "wrong_nv": 7
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 8,
+       "wrong_nv": 8
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 12,
+       "wrong_nv": 12
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 17,
+       "wrong_nv": 17
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 14,
+       "wrong_nv": 14
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 17,
+       "wrong_nv": 17
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 19,
+       "wrong_nv": 19
+      }
+     ],
+     "google/gemma-3-12b-it": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 9,
+       "wrong_nv": 9
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 14,
+       "wrong_nv": 14
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 14,
+       "wrong_nv": 14
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 14,
+       "wrong_nv": 14
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 15,
+       "wrong_nv": 15
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 19,
+       "wrong_nv": 19
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 18,
+       "wrong_nv": 18
+      }
+     ],
+     "google/gemma-3-27b-it": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 12,
+       "wrong_nv": 12
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 18,
+       "wrong_nv": 18
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 12,
+       "wrong_nv": 12
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 18,
+       "wrong_nv": 18
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 23,
+       "wrong_nv": 23
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 22,
+       "wrong_nv": 22
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 20,
+       "wrong_nv": 20
+      }
+     ],
+     "google/gemini-4-hydrogen": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      }
+     ],
+     "openai/gpt-6.1-terra": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 3,
+       "wrong_nv": 3
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 1,
+       "wrong_nv": 1
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 2,
+       "wrong_nv": 2
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      }
+     ],
+     "anthropic/claude-sonnet-5.5": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      },
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "v2_chain",
+   "label": "v2 chain L5",
+   "levels": [
+    "L5"
+   ],
+   "modes": {
+    "direct": {
+     "qwen/qwen3.5-9b": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 28,
+       "wrong_nv": 28
+      }
+     ],
+     "qwen/qwen3.5-27b": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 27,
+       "wrong_nv": 27
+      }
+     ],
+     "meta-llama/llama-3.1-8b-instruct": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 35,
+       "wrong_nv": 35
+      }
+     ],
+     "meta-llama/llama-3.1-70b-instruct": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 36,
+       "wrong_nv": 36
+      }
+     ],
+     "google/gemma-3-12b-it": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 32,
+       "wrong_nv": 32
+      }
+     ],
+     "google/gemma-3-27b-it": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 32,
+       "wrong_nv": 32
+      }
+     ],
+     "google/gemini-4-hydrogen": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      }
+     ],
+     "openai/gpt-6.1-terra": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 10,
+       "wrong_nv": 10
+      }
+     ],
+     "anthropic/claude-sonnet-5.5": [
+      null
+     ]
+    },
+    "cot": {
+     "qwen/qwen3.5-9b": [
+      {
+       "n": 68,
+       "unparsed": 2,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 66,
+       "wrong": 4,
+       "wrong_nv": 6
+      }
+     ],
+     "qwen/qwen3.5-27b": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 1,
+       "wrong_nv": 1
+      }
+     ],
+     "meta-llama/llama-3.1-8b-instruct": [
+      {
+       "n": 68,
+       "unparsed": 9,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 59,
+       "wrong": 22,
+       "wrong_nv": 31
+      }
+     ],
+     "meta-llama/llama-3.1-70b-instruct": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 16,
+       "wrong_nv": 16
+      }
+     ],
+     "google/gemma-3-12b-it": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 15,
+       "wrong_nv": 15
+      }
+     ],
+     "google/gemma-3-27b-it": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 18,
+       "wrong_nv": 18
+      }
+     ],
+     "google/gemini-4-hydrogen": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      }
+     ],
+     "openai/gpt-6.1-terra": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      }
+     ],
+     "anthropic/claude-sonnet-5.5": [
+      {
+       "n": 68,
+       "unparsed": 0,
+       "nonverdict": 0,
+       "api_error": 0,
+       "answered": 68,
+       "wrong": 0,
+       "wrong_nv": 0
+      }
+     ]
+    }
+   }
+  }
+ ]
+}
